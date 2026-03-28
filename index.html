@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Love Letter for Pang 💗</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Itim&display=swap" rel="stylesheet">
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: 'Itim', cursive;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  background: linear-gradient(135deg, #ffe6f0, #e6f7ff);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.screen {
+  position: absolute;
+  width: 90%;
+  max-width: 420px;
+  background: white;
+  padding: 26px;
+  border-radius: 30px;
+  text-align: center;
+  box-shadow: 0 14px 34px rgba(0,0,0,0.12);
+  overflow: hidden; 
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(14px) scale(0.97);
+  transition: opacity 0.45s cubic-bezier(.22,1,.36,1),
+              transform 0.45s cubic-bezier(.22,1,.36,1);
+}
+
+.screen.active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  border-radius: 14px;
+  border: 2px solid #ffd6e7;
+  font-size: 16px;
+  margin-top: 12px;
+  outline: none;
+}
+
+@keyframes shake {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  50% { transform: translateX(6px); }
+  75% { transform: translateX(-4px); }
+  100% { transform: translateX(0); }
+}
+
+.shake { animation: shake 0.4s; }
+
+input.error {
+  border-color: #ff4d6d;
+  background: #fff0f3;
+}
+
+#errorMsg {
+  color: #ff4d6d;
+  font-size: 14px;
+  margin-top: 8px;
+  min-height: 20px;
+  transition: opacity 0.3s;
+}
+
+button {
+  margin-top: 16px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  border: none;
+  background: #ff9acb;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.35s cubic-bezier(.22,1,.36,1);
+}
+
+button:hover { transform: scale(1.05); }
+
+.small {
+  background: #f2f2f2;
+  color: #666;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 16px;
+  width: 100%;
+  padding: 4px 0;
+  box-sizing: border-box;
+  min-height: 60px;
+  /* นำ overflow: hidden ออกเพื่อให้ปุ่มขยับหนีได้โดยไม่หาย */
+}
+
+#yesBtn {
+  flex: 0 0 auto;
+  max-width: 60%;
+  min-width: 30%;
+  animation: pulseSoft 1.8s ease-in-out infinite;
+  box-shadow: 0 4px 15px rgba(255, 154, 203, 0.4);
+  transition: padding 0.3s ease, font-size 0.3s ease;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+@keyframes pulseSoft {
+  50% { transform: scale(1.05); }
+}
+
+#noBtn {
+  flex: 0 0 auto;
+  max-width: 38%;
+  min-width: 0;
+  transition: transform 0.25s ease, font-size 0.25s ease, padding 0.25s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  position: relative;
+}
+
+#noText {
+  margin-top: 12px;
+  min-height: 24px;
+}
+
+.hidden { display: none; }
+
+#exitBtn {
+  background: #f2f2f2;
+  color: #666;
+  font-size: 14px;
+}
+
+.envelope {
+  font-size: 76px;
+  cursor: pointer;
+  animation: float 2.2s ease-in-out infinite;
+}
+
+@keyframes float {
+  50% { transform: translateY(-12px); }
+}
+
+img {
+  width: 180px;
+  margin: 16px auto;
+  display: block;
+}
+
+.big-gif { width: 230px; }
+
+.heart {
+  position: fixed;
+  bottom: -20px;
+  font-size: 24px;
+  animation: rise 4s ease-in forwards;
+  pointer-events: none;
+  z-index: 999;
+}
+@keyframes rise {
+  to { transform: translateY(-110vh) scale(1.8); opacity: 0; }
+}
+
+/* ===== FIX: แก้ไขเฉพาะส่วนนี้เพื่อให้คำว่า แตะที่ซองเพื่อเปิด ขยับขึ้นมา ===== */
+#screen6 p {
+  margin-top: 0; /* เอาช่องว่างด้านบนออก */
+  margin-bottom: 25px; /* เพิ่มช่องว่างด้านล่างเพื่อดันซองลงไป */
+}
+/* ========================================================================= */
+
+.envelope-box {
+  position: relative;
+  width: 260px;
+  margin: 8px auto;
+  cursor: pointer;
+  overflow: visible;
+}
+
+.letter {
+  position: relative;
+  z-index: 4;
+  width: 96%;
+  margin: 0 auto;
+  background: #fffdf8;
+  padding: 16px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.75;
+  text-align: left;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  transition: max-height 0.8s cubic-bezier(.22,1,.36,1),
+              opacity 0.5s 0.35s ease,
+              padding 0.5s cubic-bezier(.22,1,.36,1);
+}
+
+.envelope-box.open .letter {
+  max-height: 500px;
+  opacity: 1;
+  padding: 16px 18px;
+}
+
+.envelope-body {
+  position: relative;
+  width: 100%;
+  height: 160px;
+  margin-top: -20px;
+  z-index: 1;
+}
+
+.envelope-back {
+  position: absolute;
+  inset: 0;
+  background: #ffd6e7;
+  border-radius: 16px;
+  z-index: 1;
+}
+
+.envelope-flap {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  background: #ffb6d5;
+  clip-path: polygon(0 0, 100% 0, 50% 60%);
+  transform-origin: top;
+  transition: transform 0.9s cubic-bezier(.22,1,.36,1);
+  z-index: 3;
+}
+
+.envelope-box.open .envelope-flap {
+  transform: rotateX(180deg);
+  z-index: 0;
+}
+
+.story-text {
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #444;
+  max-height: 55vh;
+  overflow-y: auto;
+  padding-right: 8px;
+  margin-bottom: 16px;
+  margin-top: 10px;
+}
+.story-text::-webkit-scrollbar {
+  width: 6px;
+}
+.story-text::-webkit-scrollbar-thumb {
+  background: #ffb6d5;
+  border-radius: 10px;
+}
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.nav-buttons button {
+  flex: 1;
+  margin-top: 0;
+  font-size: 15px;
+}
+.btn-back {
+  background: #f2f2f2;
+  color: #666;
+}
+</style>
+</head>
+
+<body>
+
+<audio id="clickSound" src="mouse-click-290204.mp3"></audio>
+<audio id="heartSound" src="heartbeat-02-225103.mp3" loop></audio>
+
+<div class="screen active" id="screen1">
+  <img src="https://media.giphy.com/media/l0MYC0LajbaPoEADu/giphy.gif">
+  <h2>Please fill in password 💭</h2>
+  <p id="hint">Hint: Password is "password"</p>
+  <input id="passwordInput" placeholder="กรอกได้เลยครับเจ้าหญิง...">
+  <p id="errorMsg"></p>
+  <button onclick="unlockAudio(); checkPassword()">OK</button>
+</div>
+
+<div class="screen" id="screen10">
+  <h2>🐿️ การเริ่มต้นที่ไม่อาจคาดคิด</h2>
+  <div class="story-text">
+    <b>เมล็ดพันธุ์จากกระรอก</b><br><br>
+    กาลครั้งหนึ่งนานมาแล้ว... มีเจ้ากระรอกตัวหนึ่งใช้ชีวิตไปตามปกติในป่าใหญ่ วันหนึ่งมันบังเอิญไปเจอเมล็ดพันธุ์พืชชนิดหนึ่งที่หน้าตาดูธรรมด๊า ธรรมดา ไม่ได้พิเศษเลย แต่ทว่าเจ้ากระรอกจะยังไม่หิวจึงขุดดินแล้วนำเมล็ดนั้นไปฝังไว้กะว่าจะเก็บไว้กินวันหลัง แต่แล้ว... ด้วยภารกิจอันวุ่นวาย เจ้ากระรอกก็ลืมไปเสียสนิทว่าเคยซ่อนของล้ำค่าไว้ตรงนี้<br><br>
+    ภายใต้ดินที่มีน้ำและแร่ธาตุพอเหมาะ เมล็ดเล็ก ๆ นั้นเริ่มทำปฏิกิริยากับหัวใจของผืนดินเงียบ ๆ...
+  </div>
+  <div class="nav-buttons">
+    <button class="btn-back" style="visibility: hidden;">ขอย้อนแป๊บ</button>
+    <button onclick="playClick(); goTo(11)">ไปกันต่อ</button>
+  </div>
+</div>
+
+<div class="screen" id="screen11">
+  <h2>🌱 การเติบโตของต้นกล้า</h2>
+  <div class="story-text">
+    <b>ผลิใบแรกในเดือนพฤษภา</b><br><br>
+    ย้อนกลับไปในช่วงต้นปี กุมภาพันธ์ 2025 เจ้ากระรอกได้เริ่ม "ติดตาม" การเคลื่อนไหวของเมล็ดพันธุ์นี้อย่างห่าง ๆ จนกระทั่งเข้าสู่เดือน"เมษายน"บทสนทนาแรก ๆ ก็เริ่มผลิออกมา แม้จะยังไม่บ่อยนัก พอถึงเดือน"พฤษภาคม"ต้นกล้านี้ก็ค่อยๆเติบโต!<br><br>
+    การนัดหมายจริงจังเกือบเกิดขึ้นครั้งแรกที่สนามโกคาร์ท แต่จังหวะหัวใจพาไปเริ่มต้นที่มื้ออาหารชุดใหญ่และการแลกเปลี่ยนข้อมูลที่ทำให้รู้ว่า "เมล็ดพันธุ์นี้เริ่มสำคัญกว่าที่คิดแล้วนะ"
+  </div>
+  <div class="nav-buttons">
+    <button class="btn-back" onclick="playClick(); goTo(10)">ขอย้อนแป๊บ</button>
+    <button onclick="playClick(); goTo(12)">ไปกันต่อ</button>
+  </div>
+</div>
+
+<div class="screen" id="screen12">
+  <h2>🎨 กิ่งก้านที่พัฒนาไปอีกแขนง</h2>
+  <div class="story-text">
+    <b>กิ่งก้านแห่งศิลปะและวิทยาศาสตร์</b><br><br>
+    ต้นไม้เริ่มแตกกิ่งก้านสาขาออกไปสู่โลกกว้าง เจ้ากระรอกพากันไปเดินดูงานศิลปะเจอภาพนึงที่มีเป็ดอยู่ในภาพเต็มไปหมดเลย แวะกินไอศกรีมรสชาติละมุนลิ้นแล้วเห็นจังหวะถ่ายรูปทำท่าหัวใจเก็บไว้ ลงโซเชียลได้ผลตอบรับดีจน "DM แตก" เลยทีเดียว!<br><br>
+    กิ่งถัดมาเลื้อยเข้าไปในโลกของวิทยาศาสตร์ ทั้งคู่ไปเรียนรู้เรื่องก้อนหินแร่ การทดลองต่างๆ และความลับของอวกาศด้วยกัน อีกไม่นานนักก็ไปโผล่ที่ห้างแถวหมอชิต ยืนดูงานศิลปะต่างๆอีกและเจอศิลปะจากยางบนฝาผนัง และซิ่งไปกับเกมขับรถที่มี "เด็กที่ไหนไม่รู้" เข้ามาจอยแบบงง ๆ แอบขำแต่ก็นับเป็นความทรงจำที่สนุกสุดๆ 55555
+  </div>
+  <div class="nav-buttons">
+    <button class="btn-back" onclick="playClick(); goTo(11)">ขอย้อนแป๊บ</button>
+    <button onclick="playClick(); goTo(13)">ไปกันต่อ</button>
+  </div>
+</div>
+
+<div class="screen" id="screen13">
+  <h2>🍵 ล่องเรือหารักใน aquarium</h2>
+  <div class="story-text">
+    <b>กิ่งก้านที่ยื่นไปในสายน้ำ</b><br><br>
+    มีกิ่งหนึ่งเติบโตขึ้นจากการชวนกันไปอยุธยาของเพื่อนๆ นำพาล่องเรือไปพบกัน และได้ทานมื้อค่ำที่เซ็นทรัลวันนั้นมีเรื่องขำขันเมื่อเจ้ากระรอกต้อง "ขอยาจากร้านข้าว" พอกลับถึงห้องก็ได้ดวลเกมการ์ดกันอย่างเมามัน<br><br>
+    กิ่งนี้ยังไปเข้าวัดทำบุญ และไปทานของอร่อยที่ เทวะคาเฟ่ ที่ซึ่งเธอสั่งขนมแบบดับเบิ้ล! อีกวันกิ่งไม้ก็ยื่นไปสัมผัสสัตว์น้ำน่ารัก ๆ (ซึ่งจริง ๆ แล้วคนที่ไปด้วยน่ารักกว่าสัตว์น้ำอีกนะ) เศร้าที่ต้องรีบซดชาเขียวให้หมดก่อนจะลงไปลุยต่อในวันนั้น
+  </div>
+  <div class="nav-buttons">
+    <button class="btn-back" onclick="playClick(); goTo(12)">ขอย้อนแป๊บ</button>
+    <button onclick="playClick(); goTo(14)">ไปกันต่อ</button>
+  </div>
+</div>
+
+<div class="screen" id="screen14">
+  <h2>🦖 ไดโนเสาร์และผีชุดดำ</h2>
+  <div class="story-text">
+    <b>โลกล้านปีและเช้าที่สดชื่น</b><br><br>
+    ความตื่นเต้นไม่เคยหยุด กิ่งไม้กิ่งนี้พาไปเจอไดโนเสาร์ตัวเบิ้มที่เอเชียทีค น้องไดโนเสาร์ตีกันนัวเนียจนเจ้ากระรอกต้องร้อง "อ้ากกก" แต่มันก็น่ารักไปอีกแบบ<br><br>
+    บางวันก็เปลี่ยนบรรยากาศไปคาเฟ่สไตล์ญี่ปุ่นที่ถ่ายรูปสวยจนเมมโมรี่เต็ม บางวันก็ไปดูหนังเรื่อง "ธี่หยด" แล้วไปกินชาบูต่อ กลับมาพากันไปออกกำลังกาย ตื่นเช้ามาดูเธอว่ายน้ำรับแสงแดดยามเช้า... ช่างเป็นช่วงเวลาที่สดชื่นที่สุดในป่าแห่งนี้
+  </div>
+  <div class="nav-buttons">
+    <button class="btn-back" onclick="playClick(); goTo(13)">ขอย้อนแป๊บ</button>
+    <button onclick="playClick(); goTo(15)">ไปกันต่อ</button>
+  </div>
+</div>
+
+<div class="screen" id="screen15">
+  <h2>🛁 สัตว์น้อยใหญ่และน้ำร้อนเย็น</h2>
+  <div class="story-text">
+    <b>คาปิบาร่า ออนเซ็น และชุดกิโมโน</b><br><br>
+    แม้บางครั้งแผนจะเปลี่ยนไปบ้าง เช่น คาเฟ่ที่จะทำ Workshop ดันปิด จนต้องเปลี่ยนไปหา "น้องคาปิบาร่า" และ "น้องหมา" แทน แต่นั่นก็ทำให้ได้รอยยิ้มกลับมาเสมอ<br><br>
+    ช่วงข้ามปี ทั้งคู่ไปกินหม่าล่าก่อนจะไปวิ่งด้วยกัน ตบท้ายด้วยน้ำฝรั่งแสนอร่อยและเดินกันจนเที่ยงวัน จนถึงทริปที่เจ้ากระรอกเช่ารถไปรับเธอ (แม้จะแอบขับรถชนขอบที่วัดแม่นางปลื้มจนสะเทือนไปทั้งคันก็เถอะ!)<br><br>
+    ล่าสุด ต้นไม้ต้นนี้ออกดอกสวยงามในรูปของการทำกรีกโยเกิร์ตด้วยกัน และการไปแช่ออนเซ็นที่แสนฟิน ภาพเธอในชุดกิโมโนนั้น... ช่างเป็นดอกไม้ที่สวยที่สุดที่เจ้ากระรอกเคยเห็นมาเลย
+  </div>
+  <div class="nav-buttons">
+    <button class="btn-back" onclick="playClick(); goTo(14)">ขอย้อนแป๊บ</button>
+    <button onclick="playClick(); goTo(16)">ไปกันต่อ</button>
+  </div>
+</div>
+
+<div class="screen" id="screen16">
+  <h2>🌳 และอนาคตที่จะเกิดขึ้นต่อไป</h2>
+  <div class="story-text">
+    <b>ต้นไม้ที่ไม่มีวันหยุดโต</b><br><br>
+    จากเมล็ดพันธุ์ที่เคยถูกลืมไว้ในดิน ตอนนี้มันได้กลายเป็นต้นไม้ใหญ่ที่เต็มไปด้วยเรื่องราว ความตลก และความประทับใจ เจ้ากระรอกไม่ได้ลืมมันอีกต่อไปแล้ว แต่มันกำลังรอดูว่ากิ่งก้านต่อไปจะยาวไปถึงไหน และจะมีดอกไม้หน้าตาแบบไหนผลิบานออกมาอีกในอนาคต...
+  </div>
+  <div class="nav-buttons">
+    <button class="btn-back" onclick="playClick(); goTo(15)">ขอย้อนแป๊บ</button>
+    <button onclick="playClick(); goTo(2)">ไปกันต่อ 💌</button>
+  </div>
+</div>
+
+<div class="screen" id="screen2">
+  <img src="https://media.giphy.com/media/3oriO0OEd9QIDdllqo/giphy.gif">
+  <div class="envelope" onclick="fakeSendMail()">✉️</div>
+  <p>ดูเหมือนจะมีจดหมายส่งมาถึงเธอนะ ลองเปิดดูสิ</p>
+</div>
+
+<div class="screen" id="screen3">
+  <h2>เธอได้หยิบจดหมายฉบับนั้นขึ้นมา 🌷</h2>
+  <p>กดถัดไปเพื่อเปิดอ่านข้อความด้านในได้เลย</p>
+  <button onclick="playClick(); goTo(6)">ถัดไป</button>
+</div>
+
+<div class="screen" id="screen6">
+  <h2>จดหมายถึงเธอ 💌</h2>
+  <p style="font-size:14px;color:#888">แตะที่ซองเพื่อเปิด</p>
+
+  <div class="envelope-box" onclick="openLetter()">
+    <div class="letter">
+      สวัสดีค้าบเจ้าหญิง<br><br>
+      เค้าลังเลอยู่นานเหมือนกันว่าจะเขียนจดหมายนี้ในรูปแบบนี้ดีไหม<br>
+      สุดท้ายก็ออกมาเป็นวิธีนี้แล้วก็อยากซื่อสัตย์กับความรู้สึกของตัวเอง<br><br>
+      ตั้งแต่ได้รู้จักและคุยได้เที่ยวไปนู่นไปนี่กับเธอมา<br>
+      เค้ารู้สึกดีขึ้นเรื่อย ๆ เค้าอยากรู้ว่าเธอคิดยังไง<br><br>
+      ก็เลยอยากถามเธอว่า... คบกันมั้ยครับเจ้าหญิง 💗<br><br>
+      <span style="color:#888">อ๋อง</span>
+    </div>
+    <div class="envelope-body">
+      <div class="envelope-back"></div>
+      <div class="envelope-flap"></div>
+    </div>
+  </div>
+
+  <button id="letterNextBtn" class="hidden" onclick="playClick(); goTo(4)">
+    อ่านจบแล้วกดที่นี่ 🌷
+  </button>
+</div>
+
+<div class="screen" id="screen4">
+  <img src="https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif">
+  <h2>แล้วคำตอบของเจ้าหญิงคือ…</h2>
+
+  <div class="choice" id="choiceBox">
+    <button id="yesBtn" onclick="playClick(); yes()">ตกลง 💗</button>
+    <button id="noBtn" class="small" onclick="playClick(); no()">ไม่! 🙈</button>
+  </div>
+
+  <p id="noText">อย่าเพิ่งรีบตอบก็ได้ 😊</p>
+  <button id="exitBtn" class="hidden" onclick="respectExit()">ยังไม่พร้อมตอนนี้</button>
+</div>
+
+<div class="screen" id="screen5">
+  <img class="big-gif" src="https://media.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif">
+  <h2>ดีใจที่สุดเลยค้าบบบ ขอกอดหน่อย 🫂💗</h2>
+  <p>เค้าจะตั้งใจให้เต็มที่เลยเพื่ออนาคตของเราาา 💫</p>
+</div>
+
+<script>
+let step = 1;
+let noCount = 0;
+
+const hint = document.getElementById("hint");
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const exitBtn = document.getElementById("exitBtn");
+const noText = document.getElementById("noText");
+const heartSound = document.getElementById("heartSound");
+const clickSound = document.getElementById("clickSound");
+const choiceBox = document.getElementById("choiceBox");
+
+heartSound.volume = 0.1;
+
+function fakeSendMail(){
+  unlockAudio();
+  vibrate(30);
+  setTimeout(()=>goTo(3), 600);
+}
+
+function unlockAudio() {
+  playClick();
+  heartSound.play().then(() => {
+    heartSound.pause();
+  }).catch(e => console.log("Audio unlock waiting..."));
+}
+
+function playClick(){
+  clickSound.currentTime=0;
+  clickSound.play().catch(e => {});
+}
+
+function vibrate(p){ if(navigator.vibrate) navigator.vibrate(p); }
+
+function goTo(n){
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById("screen" + n).classList.add("active");
+
+  if(n === 4){
+    heartSound.currentTime = 0;
+    heartSound.play();
+  } else {
+    heartSound.pause();
+  }
+
+  if(n === 1){
+    setTimeout(() => document.getElementById("passwordInput").focus(), 50);
+  }
+}
+
+function checkPassword(){
+  const input=document.getElementById("passwordInput");
+  const errorMsg=document.getElementById("errorMsg");
+  const val=input.value.trim();
+
+  input.classList.remove("error");
+  errorMsg.innerText="";
+
+  if(step===1 && val==="password"){
+    step=2; hint.innerText="Hint: โปรดลอง อีกครั้ง 😳"; input.value="";
+  }
+  else if(step===2 && val==="อีกครั้ง"){
+    step=3; hint.innerText="Hint: ใส่วันนี้เข้าไปตามรูปแบบด้านหลัง (ddmmyyyy)"; input.value="";
+  }
+  else if(step===3 && val.replace(/\D/g,"")==="28032026"){
+    goTo(10);
+  }
+  else{
+    vibrate(50);
+    input.classList.add("shake","error");
+    errorMsg.innerText="อ่านดีๆ นะครัช 👀";
+    input.value="";
+    setTimeout(()=>{
+      input.classList.remove("shake");
+    },400);
+  }
+}
+
+function moveNoButton(){
+  const scale = Math.max(0.5, 1 - noCount * 0.1);
+  const fs    = Math.max(10, 16 - noCount * 1.2);
+  const pv    = Math.max(5,  12 - noCount * 1.2);
+  const ph    = Math.max(10, 24 - noCount * 2.5);
+  const dx = noCount % 2 === 0 ? 6 : -6;
+  noBtn.style.transform = `translateX(${dx}px) scale(${scale})`;
+  noBtn.style.fontSize  = `${fs}px`;
+  noBtn.style.padding   = `${pv}px ${ph}px`;
+}
+
+function no(){
+  if(noCount>=5)return;
+  noCount++; vibrate(20);
+  if(noCount===5){
+    noBtn.style.opacity=0;
+    noBtn.style.pointerEvents="none";
+    exitBtn.classList.remove("hidden");
+    noText.innerText="ไม่เป็นไรนะ เลือกในแบบที่เธอสบายใจได้เลย 🌷";
+    return;
+  }
+  moveNoButton();
+  const p  = Math.min(12 + noCount * 4, 28);
+  const ph = Math.min(24 + noCount * 6, 44);
+  const fs = Math.min(16 + noCount * 1.5, 22);
+  yesBtn.style.padding = `${p}px ${ph}px`;
+  yesBtn.style.fontSize = `${fs}px`;
+  const texts=["เดี๋ยวสิ... 😳","ยังมีเวลาให้คิดนะ... 🙈","เค้าเข้าใจนะ... 💗","ไม่ต้องรีบก็ได้ครับ"];
+  noText.innerText=texts[noCount-1];
+}
+
+function yes(){
+  vibrate([80,40,80]);
+  goTo(5);
+  for(let i=0;i<25;i++) setTimeout(createHeart,i*120);
+}
+
+function createHeart(){
+  if(!document.getElementById("screen5").classList.contains("active"))return;
+  const h=document.createElement("div");
+  h.className="heart"; h.innerText="💗";
+  h.style.left=Math.random()*100+"vw";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),4000);
+}
+
+function respectExit(){
+  vibrate(40);
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  const end=document.createElement("div");
+  end.className="screen active";
+  end.innerHTML=`<h2>ขอบคุณที่บอกเราตรง ๆ 🌷</h2>
+  <p>ไม่ว่าจะตัดสินใจยังไง<br>เราดีใจที่คุณอ่านมาถึงตรงนี้นะ</p>
+  <p style="margin-top:20px;color:#888;">ดูแลตัวเองดี ๆ 💫</p>`;
+  document.body.appendChild(end);
+}
+
+function openLetter(){
+  const box=document.querySelector(".envelope-box");
+  if(box.classList.contains("open"))return;
+  playClick(); vibrate(30);
+  box.classList.add("open");
+  setTimeout(()=>document.getElementById("letterNextBtn").classList.remove("hidden"),900);
+}
+</script>
+
+</body>
+</html>
